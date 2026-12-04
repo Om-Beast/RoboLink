@@ -1,0 +1,11 @@
+services:
+  - type: web
+    name: robolink
+    runtime: docker
+    plan: free
+    healthCheckPath: /api/ready
+    envVars:
+      - key: MAX_SESSIONS
+        value: 8
+      - key: ALLOWED_ORIGINS
+        sync: false

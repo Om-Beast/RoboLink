@@ -1,0 +1,16 @@
+std_msgs/Header header
+float64 x
+float64 y
+float64 yaw
+float64 linear
+float64 angular
+string mode
+string reason
+string mission_status
+float64 progress
+uint64 last_sequence
+uint64 accepted
+uint64 rejected
+geometry_msgs/Point[] path
+float64[] ranges
+float64 execution_us

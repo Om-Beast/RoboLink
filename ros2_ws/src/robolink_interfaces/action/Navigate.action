@@ -1,0 +1,9 @@
+string station
+---
+bool success
+string reason
+---
+float64 progress
+float64 x
+float64 y
+string mode

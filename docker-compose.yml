@@ -1,0 +1,18 @@
+services:
+  demo:
+    build: .
+    ports: ["127.0.0.1:8000:8000"]
+    environment:
+      ALLOWED_ORIGINS: http://localhost:8000,http://127.0.0.1:8000
+      MAX_SESSIONS: 4
+    mem_limit: 512m
+    cpus: 1.0
+    init: true
+  ros:
+    profiles: ["ros"]
+    build:
+      context: .
+      dockerfile: deploy/Dockerfile.ros
+    mem_limit: 2g
+    cpus: 2.0
+    init: true

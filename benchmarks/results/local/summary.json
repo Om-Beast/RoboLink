@@ -1,0 +1,88 @@
+{
+  "metadata": {
+    "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+    "python": "3.12.16",
+    "compiler": "g++ (Debian 14.2.0-19) 14.2.0",
+    "cpu_count": 9,
+    "cpu": "",
+    "clock": "perf_counter_ns / monotonic",
+    "ros": "NOT RUN",
+    "boundary": "Engine.tick through pybind11 on the local Python process; no network or DDS",
+    "percentile": "nearest rank",
+    "optimization_comparison": "NOT RUN"
+  },
+  "runs": [
+    {
+      "hz": 10,
+      "samples": 200,
+      "warmup": 10,
+      "execution_us": {
+        "samples": 200,
+        "p50": 6.572,
+        "p95": 10.8,
+        "p99": 52.548,
+        "max": 255.708
+      },
+      "scheduling_lateness_us": {
+        "samples": 200,
+        "p50": 757.4920109618688,
+        "p95": 1391.2810168221768,
+        "p99": 3551.243012680061,
+        "max": 4484.998013595032
+      }
+    },
+    {
+      "hz": 50,
+      "samples": 200,
+      "warmup": 10,
+      "execution_us": {
+        "samples": 200,
+        "p50": 5.229,
+        "p95": 8.796,
+        "p99": 36.98,
+        "max": 199.593
+      },
+      "scheduling_lateness_us": {
+        "samples": 200,
+        "p50": 722.1920020583639,
+        "p95": 1289.3470036487997,
+        "p99": 1900.535003414916,
+        "max": 2688.137001314317
+      }
+    },
+    {
+      "hz": 100,
+      "samples": 200,
+      "warmup": 10,
+      "execution_us": {
+        "samples": 200,
+        "p50": 4.799,
+        "p95": 8.316,
+        "p99": 44.794,
+        "max": 78.236
+      },
+      "scheduling_lateness_us": {
+        "samples": 200,
+        "p50": 1214.923001043644,
+        "p95": 2115.119001018684,
+        "p99": 2817.8640011446987,
+        "max": 3654.650000271431
+      }
+    }
+  ],
+  "watchdog_detection_ms": {
+    "raw": [
+      751.3264450001316,
+      759.182907999957,
+      753.57238100014
+    ],
+    "summary": {
+      "samples": 3,
+      "p50": 753.57238100014,
+      "p95": 759.182907999957,
+      "p99": 759.182907999957,
+      "max": 759.182907999957
+    },
+    "boundary": "elapsed since last heartbeat to first observed COMMUNICATION_LOST at ~50Hz"
+  }
+}

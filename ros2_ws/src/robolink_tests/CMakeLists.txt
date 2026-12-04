@@ -1,0 +1,8 @@
+cmake_minimum_required(VERSION 3.16)
+project(robolink_tests)
+find_package(ament_cmake REQUIRED)
+if(BUILD_TESTING)
+  find_package(ament_cmake_pytest REQUIRED)
+  ament_add_pytest_test(ros_integration test/test_ros.py TIMEOUT 90)
+endif()
+ament_package()

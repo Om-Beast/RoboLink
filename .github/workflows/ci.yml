@@ -1,0 +1,54 @@
+name: Engineering checks
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  native-gateway-dashboard:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: apps/dashboard/package-lock.json
+      - run: pip install -r requirements-dev.txt
+      - run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release && cmake --build build -j2
+      - run: ctest --test-dir build --output-on-failure
+      - run: PYTHONPATH=build:. pytest tests/integration -q
+      - run: ruff check services tests/integration scripts benchmarks/scripts ros2_ws/src && mypy services
+      - run: npm ci && npm run build && npm test
+        working-directory: apps/dashboard
+      - run: npx playwright install --with-deps chromium && npm run e2e
+        working-directory: apps/dashboard
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: browser-traces
+          path: apps/dashboard/test-results/
+  sanitizers:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: cmake -S . -B build-sanitize -DROBOLINK_PYTHON=OFF -DROBOLINK_SANITIZERS=ON -DCMAKE_BUILD_TYPE=Debug && cmake --build build-sanitize -j2 && ctest --test-dir build-sanitize --output-on-failure
+  ros-jazzy:
+    runs-on: ubuntu-24.04
+    container: ros:jazzy-ros-base-noble
+    defaults:
+      run:
+        shell: bash
+    env:
+      ROS_DOMAIN_ID: '77'
+    steps:
+      - uses: actions/checkout@v4
+      - run: apt-get update && apt-get install -y build-essential cmake python3-colcon-common-extensions python3-pytest python3-fastapi python3-uvicorn python3-pydantic ros-jazzy-ament-cmake-pytest ros-jazzy-rosidl-runtime-py ros-jazzy-nav-msgs ros-jazzy-sensor-msgs
+      - run: source /opt/ros/jazzy/setup.bash && cd ros2_ws && colcon build --parallel-workers 2 --cmake-args -DCMAKE_BUILD_TYPE=Release
+      - run: source /opt/ros/jazzy/setup.bash && source ros2_ws/install/setup.bash && cd ros2_ws && colcon test --event-handlers console_direct+ && colcon test-result --verbose
+      - run: source /opt/ros/jazzy/setup.bash && source ros2_ws/install/setup.bash && python3 benchmarks/scripts/ros_qos.py --reliability reliable --samples 100 --output benchmarks/results/ros-reliable.csv && python3 benchmarks/scripts/ros_qos.py --reliability best_effort --samples 100 --output benchmarks/results/ros-best-effort.csv
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ros-qos-raw
+          path: benchmarks/results/ros-*.csv
