@@ -1,6 +1,6 @@
 # Verification boundaries and limitations
 
-The initial delivery verifies the lightweight C++ mode. ROS source, integration tests, launch files and a Jazzy CI job are included, but the implementation workspace is Debian 13 without ROS 2 or Docker. Do not call the ROS implementation tested until the ROS CI job or a local Jazzy run succeeds.
+The lightweight mode is verified locally. The seven ROS packages compiled and their DDS/navigation/safety tests, Python package tests and full bringup passed in Jazzy CI. The local Debian 13 workspace has no ROS or Docker installation; CI is the runtime evidence source.
 
 - The React dashboard uses the native pybind11 adapter. The ROS loopback engineering API is a separate single-robot interface. Unified ROS dashboard integration is not implemented.
 - External LLM integration is optional in the brief and not implemented. All planning uses the clearly labelled deterministic parser.
@@ -11,7 +11,7 @@ The initial delivery verifies the lightweight C++ mode. ROS source, integration 
 - No experimentally verified DDS packet-loss comparison, load-stress study, optimization speedup or hard real-time guarantee.
 - Local controller benchmark timings exclude planning, telemetry conversion and network transport. Three watchdog observations are not a statistical safety guarantee.
 - ASan/UBSan may run with detect_leaks=0 in sandboxed/ptraced hosts because LeakSanitizer cannot operate there. Leak checking must run on an ordinary host or CI.
-- Playwright regression files are provided for CI; initial interactive browser QA was performed with the managed preview browser. See verification.md for actually observed results.
+- Four Playwright regression cases passed in CI; interactive QA was also performed in the managed preview browser. See verification.md for observed results.
 - Demo sessions and benchmark histories are in memory, reset on restart, and limited in number. Deploy a single process/instance. Session IDs are capability tokens, not user accounts.
 - A malicious visitor can consume the bounded public session quota. Use edge rate limiting/authentication before opening to a large or hostile audience.
 - The gateway is a simulator endpoint and must never be used as an unauthenticated physical robot control bridge.

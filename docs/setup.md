@@ -38,7 +38,7 @@ Run the WSL commands above from the Linux prompt. Keep source under ~/RoboLink, 
 docker compose up --build demo
 ```
 
-Open http://localhost:8000. The image builds the same C++ source and React app, then runs as a non-root user. Docker was not available in the implementation workspace; image execution must be checked in Docker/CI.
+Open http://localhost:8000. The image builds the same C++ source and React app, then runs as a non-root user. Docker is validated through the image-build/smoke job described in verification.md; it is not installed in the local implementation workspace.
 
 ## ROS 2 Jazzy, Ubuntu 24.04
 
@@ -60,7 +60,10 @@ Build from a Jazzy-equipped local checkout:
 
 ```bash
 source /opt/ros/jazzy/setup.bash
-export PYTHONPATH="$PWD:${PYTHONPATH:-}"
+# Install current gateway dependencies alongside the ROS system packages.
+python3 -m venv --system-site-packages /tmp/robolink-ros-venv
+/tmp/robolink-ros-venv/bin/pip install --ignore-installed -r requirements.txt
+export PYTHONPATH="$PWD:/tmp/robolink-ros-venv/lib/python3.12/site-packages:${PYTHONPATH:-}"
 cd ros2_ws
 colcon build --parallel-workers 2 --cmake-args -DCMAKE_BUILD_TYPE=Release
 source install/setup.bash

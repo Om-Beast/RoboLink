@@ -6,7 +6,7 @@ RoboLink turns allowlisted station instructions into robot movement in a headles
 
 ![RoboLink running an autonomous mission](docs/images/dashboard.jpg)
 
-**Verified mode:** native C++ + Python gateway + React dashboard. **ROS 2:** real adapter source and Jazzy CI are included; runtime verification is tracked separately. **Public demo:** not deployed in this initial delivery.
+**Verified mode:** native C++ + Python gateway + React dashboard. **ROS 2:** all seven packages compile and the DDS/navigation/safety tests plus full bringup passed in Jazzy CI. **Public demo:** not deployed in this initial delivery.
 
 ## What you can do
 
@@ -64,13 +64,15 @@ ROS packages provide custom movement/state messages, a safety service, navigatio
 
 ## Evidence
 
-The initial local verification passed **16 C++ tests, 17 Python integration tests and 4 frontend tests**. The same 16 C++ cases passed ASan/UBSan with leak detection disabled because of the sandbox's ptrace environment. TypeScript production build, mypy and ruff passed. Browser QA observed native motion, the E-stop latch, explicit recovery, mission preview and actual benchmark collection.
+Local verification passed **16 C++ tests, 17 Python integration tests and 4 frontend tests**. GitHub CI additionally passed **four Playwright browser cases and nine ROS Python cases** (colcon reports ten results including the integration test container). Actual DDS, navigation, safety, standard-message conversion and full bringup were exercised. The same 16 C++ cases passed ASan/UBSan with leak detection disabled because of the sandbox's ptrace environment. TypeScript production build, mypy and ruff passed. Browser QA observed native motion, the E-stop latch, explicit recovery, mission preview and actual benchmark collection.
 
 | Native tick experiment | p50 | p95 | p99 |
 | --- | --- | --- | --- |
 | 10 Hz, 200 samples | 6.572 µs | 10.800 µs | 52.548 µs |
 | 50 Hz, 200 samples | 5.229 µs | 8.796 µs | 36.980 µs |
 | 100 Hz, 200 samples | 4.799 µs | 8.316 µs | 44.794 µs |
+
+Actual Jazzy loopback RTT measurements (100 messages each): reliable p95 **404.843 µs**, best-effort p95 **369.565 µs**; both received 100/100. [Raw DDS observations](benchmarks/results/ros-jazzy). This clean-loopback run does not establish behavior under network packet loss.
 
 These are local C++ tick + binding measurements on shared virtualized Linux hardware, with ten warm-up samples per rate. They exclude planning, serialization, browser networking and DDS. No speedup or hard real-time claim is implied. [Raw CSV/JSON](benchmarks/results/local), [methodology](docs/benchmarks.md), [verification report](docs/verification.md).
 
@@ -88,7 +90,7 @@ These are local C++ tick + binding measurements on shared virtualized Linux hard
 
 The root multi-stage Dockerfile builds native C++ and React, then serves both through one non-root FastAPI container. `render.yaml` provides a free-plan starting point; configure the exact HTTPS origin and retain one instance/worker. A separate Vercel frontend is optional. The ROS Dockerfile is for a local engineering environment and keeps its control bridge on loopback.
 
-Docker and ROS were unavailable on the initial implementation host. Their configurations are supplied with CI/tests and must be verified in those runtimes. No cloud URL, DDS measurement, LLM integration or physical robot certification is claimed.
+ROS runtime validation was performed in a Jazzy GitHub Actions container because the local host has no ROS installation. Deployment-image verification is tracked in [the verification report](docs/verification.md). No public cloud URL, external LLM integration or physical robot certification is claimed.
 
 ## Repository
 

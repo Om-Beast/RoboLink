@@ -1,24 +1,24 @@
 # RoboLink: resume, interview and learning guide
 
-Only use claims supported by docs/verification.md. Do not list ROS runtime testing or cloud deployment as completed before actually verifying them.
+Only use claims supported by docs/verification.md. ROS runtime testing has now passed in Jazzy CI; public cloud deployment remains unverified.
 
 ## Three resume bullets
 
 - Built a C++17 differential-drive simulator with A* warehouse navigation, velocity/acceleration limits, collision checks and a latched safety state machine; tested kinematics, command expiry, replay rejection and watchdog recovery.
 - Connected the shared C++ engine to a FastAPI and React/TypeScript control center with isolated visitor sessions, live WebSocket telemetry, bounded queues, manual dead-man controls and human-approved station missions.
-- Added reproducible 10/50/100 Hz benchmarks with raw CSV/JSON data and 37 passing C++/Python/frontend tests; exercised the native safety tests with AddressSanitizer and UBSan.
+- Validated the platform with 50 C++/Python/frontend/browser/ROS test cases, reproducible 10/50/100 Hz native timing, actual DDS RTT measurements and sanitizer checks; retained raw CSV/JSON evidence.
 
 ## Project description
 
-RoboLink is a robotics software project focused on the interface between high-level mission instructions and safe robot control. It combines a native C++ controller, a headless warehouse simulator, Python mission validation and an interactive control center. The project also includes a ROS 2 Jazzy adapter and engineering workspace whose runtime verification is tracked separately.
+RoboLink is a robotics software project focused on the interface between high-level mission instructions and safe robot control. It combines a native C++ controller, a headless warehouse simulator, Python mission validation and an interactive control center. The project also includes a ROS 2 Jazzy adapter and engineering workspace verified in a Jazzy CI environment.
 
-Verified stack: C++17, pybind11, Python 3.12, FastAPI, asyncio, React, TypeScript, Vite, Tailwind, SVG, Recharts, GoogleTest, pytest, Vitest, CMake/Ninja. ROS adapters use rclcpp/rclpy and custom topics/services/actions, but do not describe them as runtime-verified until the Jazzy job passes.
+Verified stack: C++17, pybind11, Python 3.12, FastAPI, asyncio, React, TypeScript, Vite, Tailwind, SVG, Recharts, GoogleTest, pytest, Vitest, CMake/Ninja. ROS adapters use rclcpp/rclpy and custom topics/services/actions, and have passed runtime checks in the Jazzy CI job.
 
 GitHub: https://github.com/Om-Beast/RoboLink . Public deployment: not yet verified.
 
 ## 60-second explanation
 
-“I built RoboLink to understand how a high-level instruction becomes safe robot movement. The robot runs in a warehouse simulation, and its motion comes from my C++ controller. Python only accepts named destinations; it cannot bypass the controller or send arbitrary AI-generated motor commands. The controller plans a route with A*, tracks waypoints and checks each movement against obstacles. I added command expiry, sequence validation, a heartbeat watchdog and an emergency stop that needs an explicit reset. The React dashboard shows actual pose and timing data, and lets me inject failures. I verified the lightweight mode with 37 tests and recorded raw timing measurements at three frequencies. I also included a ROS Jazzy adapter, with its runtime verification reported separately.”
+“I built RoboLink to understand how a high-level instruction becomes safe robot movement. The robot runs in a warehouse simulation, and its motion comes from my C++ controller. Python only accepts named destinations; it cannot bypass the controller or send arbitrary AI-generated motor commands. The controller plans a route with A*, tracks waypoints and checks each movement against obstacles. I added command expiry, sequence validation, a heartbeat watchdog and an emergency stop that needs an explicit reset. The React dashboard shows actual pose and timing data, and lets me inject failures. I verified the core and gateway locally, then ran browser and ROS tests in CI, for 50 passing cases, and recorded timing measurements at three frequencies. I also verified the ROS Jazzy adapter with real DDS, navigation and safety tests in CI.”
 
 ## Three-minute demonstration
 
@@ -51,7 +51,7 @@ GitHub: https://github.com/Om-Beast/RoboLink . Public deployment: not yet verifi
 17. **How do you measure latency?** I separate native tick time, server acknowledgement time and browser round-trip time. DDS has its own real ROS RTT script.
 18. **What does p99 mean?** After sorting observations, it is the nearest-rank value below which about 99 percent of the samples lie. It is not a guaranteed worst case.
 19. **Is this hard real-time or certified safe?** No. Linux/Python scheduling and a kinematic simulator do not provide those guarantees. A physical robot needs independent hardware safety mechanisms.
-20. **What remains to improve?** Verify the Jazzy runtime, connect a unified ROS dashboard, run controlled DDS network-loss experiments, and then consider perception or real robot interfaces with proper hardware safety.
+20. **What remains to improve?** Connect a unified ROS dashboard, run controlled DDS network-loss experiments, and then consider perception or real robot interfaces with proper hardware safety.
 
 ## Hardest engineering challenge
 
