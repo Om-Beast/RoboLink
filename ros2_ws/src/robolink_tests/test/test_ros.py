@@ -1,3 +1,5 @@
+import os
+import signal
 import subprocess
 import time
 
@@ -23,7 +25,8 @@ def test_actual_dds_control_and_navigation(reliable):
             "--ros-args",
             "-p",
             f"reliable:={reliable}",
-        ]
+        ],
+        start_new_session=True,
     )
     rclpy.init()
     node = Node("robolink_integration")
@@ -50,9 +53,15 @@ def test_actual_dds_control_and_navigation(reliable):
         until(lambda: bool(states))
         until(lambda: safety.service_is_ready() and navigation.server_is_ready())
         # Startup correctly fails closed if a heartbeat has not yet arrived.
-        reset = safety.call_async(Safety.Request(action="reset"))
-        until(reset.done)
-        assert reset.result().accepted
+        # DDS discovery and different topics have no cross-topic ordering guarantee.
+        until(lambda: heartbeat.get_subscription_count() > 0)
+        end = time.monotonic() + 5
+        while True:
+            reset = safety.call_async(Safety.Request(action="reset"))
+            until(reset.done)
+            if reset.result().accepted:
+                break
+            assert time.monotonic() < end, "Fresh heartbeat never reached the controller"
         goal = navigation.send_goal_async(Navigate.Goal(station="loading"))
         until(goal.done)
         assert goal.result().accepted
@@ -77,5 +86,5 @@ def test_actual_dds_control_and_navigation(reliable):
         del subscription
         node.destroy_node()
         rclpy.shutdown()
-        process.terminate()
+        os.killpg(process.pid, signal.SIGTERM)
         process.wait(timeout=5)

@@ -42,12 +42,15 @@ jobs:
         shell: bash
     env:
       ROS_DOMAIN_ID: '77'
+      PYTHONPATH: ${{ github.workspace }}:/opt/robolink-venv/lib/python3.12/site-packages
     steps:
       - uses: actions/checkout@v4
-      - run: apt-get update && apt-get install -y build-essential cmake python3-colcon-common-extensions python3-pytest python3-fastapi python3-uvicorn python3-pydantic ros-jazzy-ament-cmake-pytest ros-jazzy-rosidl-runtime-py ros-jazzy-nav-msgs ros-jazzy-sensor-msgs
+      - run: apt-get update && apt-get install -y build-essential cmake python3-venv python3-colcon-common-extensions python3-pytest python3-fastapi python3-uvicorn python3-pydantic ros-jazzy-ament-cmake-pytest ros-jazzy-rosidl-runtime-py ros-jazzy-nav-msgs ros-jazzy-sensor-msgs
+      - run: python3 -m venv --system-site-packages /opt/robolink-venv && /opt/robolink-venv/bin/pip install --ignore-installed -r requirements.txt
       - run: source /opt/ros/jazzy/setup.bash && cd ros2_ws && colcon build --parallel-workers 2 --cmake-args -DCMAKE_BUILD_TYPE=Release
       - run: source /opt/ros/jazzy/setup.bash && source ros2_ws/install/setup.bash && cd ros2_ws && colcon test --event-handlers console_direct+ && colcon test-result --verbose
       - run: source /opt/ros/jazzy/setup.bash && source ros2_ws/install/setup.bash && python3 benchmarks/scripts/ros_qos.py --reliability reliable --samples 100 --output benchmarks/results/ros-reliable.csv && python3 benchmarks/scripts/ros_qos.py --reliability best_effort --samples 100 --output benchmarks/results/ros-best-effort.csv
+      - run: source /opt/ros/jazzy/setup.bash && source ros2_ws/install/setup.bash && python3 scripts/ros_smoke.py
       - uses: actions/upload-artifact@v4
         with:
           name: ros-qos-raw

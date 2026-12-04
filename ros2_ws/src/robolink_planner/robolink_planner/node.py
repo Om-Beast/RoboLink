@@ -5,6 +5,7 @@ import sys
 import rclpy
 from rclpy.action import ActionClient
 from rclpy.node import Node
+from rclpy.utilities import remove_ros_args
 from robolink_interfaces.action import Navigate
 
 from services.gateway.planner import parse_mission
@@ -20,7 +21,7 @@ def main():
     rclpy.init()
     node = Planner()
     try:
-        mission = parse_mission(" ".join(rclpy.utilities.remove_ros_args(sys.argv)[1:]))
+        mission = parse_mission(" ".join(remove_ros_args(sys.argv)[1:]))
         if mission.action != "navigate":
             raise ValueError("Use the safety cancel service for cancellation")
         if not node.client.wait_for_server(timeout_sec=5):

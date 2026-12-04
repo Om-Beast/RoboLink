@@ -3,6 +3,7 @@ from setuptools import setup
 setup(
     name="robolink_simulator",
     version="1.0.0",
+    tests_require=["pytest"],
     packages=["robolink_simulator"],
     data_files=[
         ("share/ament_index/resource_index/packages", ["resource/robolink_simulator"]),
