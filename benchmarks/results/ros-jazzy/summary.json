@@ -1,0 +1,39 @@
+{
+  "source_run": "https://github.com/Om-Beast/RoboLink/actions/runs/47418700937",
+  "artifact_id": 15884089564,
+  "ros_distribution": "Jazzy",
+  "container": "ros:jazzy-ros-base-noble",
+  "python": "3.12.3",
+  "boundary": "Same-host DDS RTT over ping and pong topics; sender-local perf_counter_ns",
+  "hz": 100,
+  "warmup": "2 seconds discovery; no statistical warmup samples",
+  "rmw": "Container default; implementation identifier not recorded in this initial run",
+  "runs": [
+    {
+      "reliability": "reliable",
+      "sent": 100,
+      "received": 100,
+      "delivery_ratio": 1.0,
+      "round_trip_us": {
+        "samples": 100,
+        "p50": 341.225,
+        "p95": 404.843,
+        "p99": 496.685,
+        "max": 659.07
+      }
+    },
+    {
+      "reliability": "best-effort",
+      "sent": 100,
+      "received": 100,
+      "delivery_ratio": 1.0,
+      "round_trip_us": {
+        "samples": 100,
+        "p50": 328.118,
+        "p95": 369.565,
+        "p99": 407.635,
+        "max": 621.587
+      }
+    }
+  ]
+}

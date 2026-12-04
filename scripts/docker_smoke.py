@@ -1,6 +1,8 @@
 """Validate the built non-root image's actual native API, without extra dependencies."""
 
 import json
+import time
+import urllib.error
 import urllib.request
 
 BASE = "http://127.0.0.1:8000"
@@ -16,6 +18,16 @@ def request(path, body=None):
 
 
 def main():
+    deadline = time.monotonic() + 20
+    while True:
+        try:
+            if request("/api/ready")["ready"]:
+                break
+        except (urllib.error.URLError, TimeoutError, ConnectionError):
+            pass
+        if time.monotonic() >= deadline:
+            raise RuntimeError("Docker gateway never became ready")
+        time.sleep(0.1)
     session = request("/api/sessions", {})
     root = "/api/sessions/" + session["id"]
     assert session["transport"] == "lightweight-cpp"
